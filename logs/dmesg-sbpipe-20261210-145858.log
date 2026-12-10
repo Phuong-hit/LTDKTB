@@ -1,0 +1,43 @@
+[  865.333155] sbpipe-test-20261210-145858-10336: BEGIN RUN
+[  865.358381] sbpipe: loaded, major=239, capacity=256
+[  865.458117] sbpipe-test-20261210-145858-10336: BEGIN tc01
+[  865.495102] sbpipe-test-20261210-145858-10336: END tc01
+[  865.568155] sbpipe-test-20261210-145858-10336: BEGIN tc02
+[  865.588039] sbpipe-test-20261210-145858-10336: END tc02
+[  865.652422] sbpipe: unloaded
+[  865.727176] sbpipe: loaded, major=239, capacity=4096
+[  865.929775] sbpipe-test-20261210-145858-10336: BEGIN tc03
+[  865.958836] sbpipe-test-20261210-145858-10336: END tc03
+[  866.010114] sbpipe-test-20261210-145858-10336: BEGIN tc04
+[  866.033216] sbpipe-test-20261210-145858-10336: END tc04
+[  866.083768] sbpipe-test-20261210-145858-10336: BEGIN tc05
+[  866.416296] sbpipe-test-20261210-145858-10336: END tc05
+[  866.486933] sbpipe-test-20261210-145858-10336: BEGIN tc06
+[  866.843510] sbpipe-test-20261210-145858-10336: END tc06
+[  866.940419] sbpipe-test-20261210-145858-10336: BEGIN tc07
+[  866.976857] sbpipe-test-20261210-145858-10336: END tc07
+[  867.108848] sbpipe-test-20261210-145858-10336: BEGIN tc08
+[  867.534205] sbpipe-test-20261210-145858-10336: END tc08
+[  867.569043] sbpipe-test-20261210-145858-10336: BEGIN tc09
+[  868.208181] sbpipe-test-20261210-145858-10336: END tc09
+[  868.248980] sbpipe-test-20261210-145858-10336: BEGIN tc10
+[  868.267145] sbpipe-test-20261210-145858-10336: END tc10
+[  868.322025] sbpipe-test-20261210-145858-10336: BEGIN tc11
+[  870.078505] sbpipe-test-20261210-145858-10336: END tc11
+[  870.142138] sbpipe-test-20261210-145858-10336: BEGIN tc12
+[  870.216014] sbpipe-test-20261210-145858-10336: END tc12
+[  870.277101] sbpipe-test-20261210-145858-10336: BEGIN tc13
+[  870.919961] sbpipe-test-20261210-145858-10336: END tc13
+[  870.955438] sbpipe-test-20261210-145858-10336: BEGIN tc15
+[  895.352080] workqueue: e1000_watchdog [e1000] hogged CPU for >10000us 19 times, consider switching to WQ_UNBOUND
+[  941.890673] clocksource: Long readout interval, skipping watchdog check: cs_nsec: 13215459629 wd_nsec: 13215450960
+[  944.126784] sbpipe-test-20261210-145858-10336: END tc15
+[  944.189777] sbpipe-test-20261210-145858-10336: BEGIN tc16
+[  946.858168] audit: type=1400 audit(1796889620.609:166): apparmor="DENIED" operation="open" class="file" profile="snap.firmware-updater.firmware-notifier" name="/proc/sys/vm/max_map_count" pid=10614 comm="firmware-notifi" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+[  954.218976] sbpipe-test-20261210-145858-10336: END tc16
+[  954.264197] sbpipe-test-20261210-145858-10336: BEGIN tc17
+[  955.104470] sbpipe-test-20261210-145858-10336: END tc17
+[  955.149407] sbpipe-test-20261210-145858-10336: BEGIN tc14
+[  955.216177] sbpipe: unloaded
+[  955.624903] sbpipe-test-20261210-145858-10336: END tc14
+[  955.662279] sbpipe-test-20261210-145858-10336: END RUN

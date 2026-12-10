@@ -1,0 +1,33 @@
+make: Entering directory '/home/pbi/sbpipe/driver'
+make -C /lib/modules/7.0.0-31-generic/build M=/home/pbi/sbpipe/driver modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-31-generic'
+make[2]: Entering directory '/home/pbi/sbpipe/driver'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 125
+  You are using:             0
+  CC [M]  sbpipe.o
+  CC [M]  sbpipe_nolock.o
+  CC [M]  sbpipe_sleeplock.o
+  MODPOST Module.symvers
+  CC [M]  sbpipe.mod.o
+  CC [M]  .module-common.o
+  LD [M]  sbpipe.ko
+  BTF [M] sbpipe.ko
+Skipping BTF generation for sbpipe.ko due to unavailability of vmlinux
+  CC [M]  sbpipe_nolock.mod.o
+  LD [M]  sbpipe_nolock.ko
+  BTF [M] sbpipe_nolock.ko
+Skipping BTF generation for sbpipe_nolock.ko due to unavailability of vmlinux
+  CC [M]  sbpipe_sleeplock.mod.o
+  LD [M]  sbpipe_sleeplock.ko
+  BTF [M] sbpipe_sleeplock.ko
+Skipping BTF generation for sbpipe_sleeplock.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/pbi/sbpipe/driver'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-31-generic'
+make: Leaving directory '/home/pbi/sbpipe/driver'
+make: Entering directory '/home/pbi/sbpipe/tests'
+cc -O2 -g -Wall -Wextra -std=gnu11 -pthread -o sbtest sbtest.c -pthread
+make: Leaving directory '/home/pbi/sbpipe/tests'

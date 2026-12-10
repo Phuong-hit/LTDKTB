@@ -1,0 +1,285 @@
+sbpipe test run sbpipe-test-20261208-151749-707
+Module      : /mnt/d/documentss/LTDKTB/sbpipe/driver/sbpipe_sleeplock.ko
+Ngay gio    : 2026-12-08 15:17:49 +0000
+uname -a    : Linux DESKTOP-GV0FTQH 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 GNU/Linux
+uname -r    : 6.18.33.2-microsoft-standard-WSL2
+So CPU      : 12
+CPU         : Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+Kernel debug options (/proc/config.gz):
+    # CONFIG_DEBUG_KMEMLEAK is not set
+    # CONFIG_KASAN is not set
+    # CONFIG_PROVE_LOCKING is not set
+    # CONFIG_DEBUG_SPINLOCK is not set
+    # CONFIG_DEBUG_MUTEXES is not set
+    # CONFIG_DEBUG_ATOMIC_SLEEP is not set
+Stress TC15 : 60s, TC16: 10s
+modinfo     :
+    filename:       /mnt/d/documentss/LTDKTB/sbpipe/driver/sbpipe_sleeplock.ko
+    description:    sbpipe - BUGGY variant sleeping with lock held (for test validation only)
+    vermagic:       6.18.33.2-microsoft-standard-WSL2 SMP preempt mod_unload modversions 
+    parm:           capacity:Dung luong ring buffer moi thiet bi (byte, 64..1048576, mac dinh 4096) (uint)
+
+######## Pha A: insmod sbpipe_sleeplock.ko capacity=256
+capacity (sysfs) = 256
+
+================================================================
+== tc01   (15:17:49)
+================================================================
+[tc01] info  Cau truc: 2 thiet bi, major dong, cdev/class/device
+[tc01] ok    /dev/sbpipe0 ton tai va la character device
+[tc01] ok    /dev/sbpipe1 ton tai va la character device
+[tc01] ok    hai thiet bi cung major (239)
+[tc01] ok    minor lan luot 0 va 1
+[tc01] ok    /sys/class/sbpipe/sbpipe{0,1}/dev = 239:0, 239:1 khop voi /dev
+[tc01] ok    mo /proc/devices
+[tc01] ok    /proc/devices co 'sbpipe' voi major 239 (cap phat dong)
+[tc01] PASS  Cau truc: 2 thiet bi, major dong, cdev/class/device
+
+================================================================
+== tc02   (15:17:49)
+================================================================
+[tc02] info  Buffer rieng tung thiet bi, dung luong = capacity
+[tc02] ok    sbpipe0 nhan dung capacity=256 byte truoc khi day (nhan 256)
+[tc02] ok    sbpipe1 van rong khi sbpipe0 day
+[tc02] ok    ghi 'WORLD' vao sbpipe1 thanh cong khi sbpipe0 day
+[tc02] ok    sbpipe0 tra lai dung 256 byte da ghi
+[tc02] ok    sbpipe1 tra lai 'WORLD', khong bi anh huong
+[tc02] PASS  Buffer rieng tung thiet bi, dung luong = capacity
+
+######## Pha B: insmod sbpipe_sleeplock.ko (capacity mac dinh)
+capacity (sysfs) = 4096
+crw-rw-rw- 1 root root 239, 0 Dec  8 15:17 /dev/sbpipe0
+crw-rw-rw- 1 root root 239, 1 Dec  8 15:17 /dev/sbpipe1
+
+================================================================
+== tc03   (15:17:50)
+================================================================
+[tc03] info  Stream: lseek()/pread()/pwrite() -> ESPIPE
+[tc03] ok    lseek(SEEK_SET) tra ve -1/ESPIPE
+[tc03] ok    lseek(SEEK_CUR) tra ve -1/ESPIPE
+[tc03] ok    lseek(SEEK_END) tra ve -1/ESPIPE
+[tc03] ok    pread tra ve -1/ESPIPE
+[tc03] ok    pwrite tra ve -1/ESPIPE
+[tc03] PASS  Stream: lseek()/pread()/pwrite() -> ESPIPE
+
+================================================================
+== tc04   (15:17:50)
+================================================================
+[tc04] info  read() co du lieu: <= so byte yeu cau, FIFO, xoa khoi buffer
+[tc04] ok    ghi 10 byte 'ABCDEFGHIJ'
+[tc04] ok    read(4) tra ve 4 byte cu nhat 'ABCD'
+[tc04] ok    read(100) chi tra ve 6 byte con lai 'EFGHIJ'
+[tc04] ok    du lieu da doc bi xoa: buffer rong (EAGAIN)
+[tc04] ok    dua head toi vi tri capacity-10 = 4086
+[tc04] ok    ghi 100 byte vat qua cuoi ring buffer
+[tc04] ok    doc 37 byte dau dung thu tu
+[tc04] ok    doc 63 byte con lai dung thu tu (qua diem wrap)
+[tc04] PASS  read() co du lieu: <= so byte yeu cau, FIFO, xoa khoi buffer
+
+================================================================
+== tc05   (15:17:50)
+================================================================
+[tc05] info  read() buffer rong, con writer: ngu toi khi co du lieu
+[tc05] ok    read() tren buffer rong van dang cho sau 300 ms
+[tc05] ok    read() tren buffer rong o trang thai ngu interruptible (state=S)
+[watchdog] FAIL: TIMEOUT - test bi treo (co the do ngu khi giu lock hoac mat danh thuc)
+
+================================================================
+== tc06   (15:18:20)
+================================================================
+[tc06] info  read() buffer rong, khong con writer: tra ve 0
+[tc06] ok    khong co writer: read() tra ve 0 ngay
+[tc06] ok    writer ghi 'xyz' roi dong
+[tc06] ok    reader van doc duoc 'xyz' sau khi writer dong
+[tc06] ok    sau do read() tra ve 0 (EOF)
+[tc06] ok    read() khi con writer mo van dang cho sau 300 ms
+[tc06] ok    read() khi con writer mo o trang thai ngu interruptible (state=S)
+[tc06] FAIL  bi kill sau 40s (treo)
+
+================================================================
+== tc07   (15:19:00)
+================================================================
+[tc07] info  write() con cho: luu nhieu nhat co the, tra ve so byte
+[tc07] ok    ghi 3996 byte khi buffer rong -> tra ve 3996
+[tc07] ok    ghi 300 byte khi chi con 100 byte trong -> tra ve 100 (ghi mot phan)
+[tc07] ok    buffer day: ghi tiep (O_NONBLOCK) -> EAGAIN
+[tc07] ok    doc lai dung capacity=4096 byte
+[tc07] ok    noi dung = 3996 byte dau + 100 byte dau cua lan ghi thu hai
+[tc07] PASS  write() con cho: luu nhieu nhat co the, tra ve so byte
+
+================================================================
+== tc08   (15:19:00)
+================================================================
+[tc08] info  write() buffer day: ngu toi khi reader giai phong cho
+[tc08] ok    lam day buffer (4096 byte)
+[tc08] ok    write(200) tren buffer day van dang cho sau 300 ms
+[tc08] ok    write(200) tren buffer day o trang thai ngu interruptible (state=S)
+[watchdog] FAIL: TIMEOUT - test bi treo (co the do ngu khi giu lock hoac mat danh thuc)
+
+================================================================
+== tc09   (15:19:30)
+================================================================
+[tc09] info  write() <= 64 byte: luu toan bo mot lan
+[tc09] ok    de lai dung 30 byte trong
+[tc09] ok    write(40) khi con 30 byte trong (O_NONBLOCK) -> EAGAIN, khong ghi 30 byte
+[tc09] ok    write(30) vua khit cho trong -> 30
+[tc09] ok    buffer chi chua dung du lieu tung write() tron ven
+[tc09] ok    lai de 30 byte trong
+[tc09] ok    write(40) khi con 30 byte trong van dang cho sau 300 ms
+[tc09] ok    write(40) khi con 30 byte trong o trang thai ngu interruptible (state=S)
+[watchdog] FAIL: TIMEOUT - test bi treo (co the do ngu khi giu lock hoac mat danh thuc)
+
+================================================================
+== tc10   (15:20:00)
+================================================================
+[tc10] info  O_NONBLOCK: le ra phai ngu -> EAGAIN
+[tc10] ok    read() buffer rong -> EAGAIN ngay lap tuc
+[tc10] ok    lam day buffer
+[tc10] ok    write(1) buffer day -> EAGAIN
+[tc10] ok    write(200) buffer day -> EAGAIN
+[tc10] ok    EAGAIN khong lam thay doi buffer
+[tc10] ok    fcntl(F_SETFL, O_NONBLOCK)
+[tc10] ok    read() sau fcntl -> EAGAIN
+[tc10] PASS  O_NONBLOCK: le ra phai ngu -> EAGAIN
+
+================================================================
+== tc11   (15:20:00)
+================================================================
+[tc11] info  Dang ngu nhan tin hieu -> -ERESTARTSYS
+[tc11] ok    read() tren buffer rong van dang cho sau 200 ms
+[tc11] ok    read() tren buffer rong o trang thai ngu interruptible (state=S)
+[tc11] ok    read() bi ngat boi SIGUSR1 -> -1/EINTR (ret=-1 err=4)
+[tc11] ok    sau khi bi ngat, buffer khong mat/them du lieu
+[tc11] ok    lam day buffer
+[tc11] ok    write() tren buffer day van dang cho sau 200 ms
+[tc11] ok    write() tren buffer day o trang thai ngu interruptible (state=S)
+[tc11] ok    write() bi ngat boi SIGUSR1 -> -1/EINTR (ret=-1 err=4)
+[tc11] ok    buffer giu nguyen 4096 byte cu, khong co byte 'Z' nao
+[tc11] ok    read() tren buffer rong van dang cho sau 200 ms
+[tc11] ok    read() tren buffer rong o trang thai ngu interruptible (state=S)
+[tc11] ok    handler SIGUSR1 da chay 1 lan
+[tc11] ok    read() sau tin hieu voi SA_RESTART (da duoc khoi dong lai) van dang cho sau 1 ms
+[tc11] ok    read() sau tin hieu voi SA_RESTART (da duoc khoi dong lai) o trang thai ngu interruptible (state=S)
+[watchdog] FAIL: TIMEOUT - test bi treo (co the do ngu khi giu lock hoac mat danh thuc)
+
+================================================================
+== tc12   (15:20:30)
+================================================================
+[tc12] info  Con tro user khong hop le -> EFAULT, buffer khong doi
+[tc12] ok    tao vung nho: trang 1 hop le, trang 2 PROT_NONE
+[tc12] ok    write(con tro 0x8, khong hop le) -> EFAULT
+[tc12] ok    write(con tro vao trang PROT_NONE) -> EFAULT
+[tc12] ok    write(64) 32 byte hop le + 32 byte loi -> EFAULT
+[tc12] ok    write(300) loi mot phan -> EFAULT
+[tc12] ok    sau cac lan EFAULT buffer van rong (poll khong bao POLLIN)
+[tc12] ok    dua tail toi capacity-20
+[tc12] ok    write(100) vat qua wrap, loi o doan sau -> EFAULT
+[tc12] ok    buffer khong chua byte nao cua lan ghi loi
+[tc12] ok    ghi 'hello world'
+[tc12] ok    read(con tro 0x8, khong hop le) -> EFAULT
+[tc12] ok    read() 4 byte hop le + 7 byte loi -> EFAULT
+[tc12] ok    read() vao trang chi doc -> EFAULT
+[tc12] ok    du lieu 'hello world' van con nguyen
+[tc12] PASS  Con tro user khong hop le -> EFAULT, buffer khong doi
+
+================================================================
+== tc13   (15:20:30)
+================================================================
+[tc13] info  poll(): POLLIN khi co du lieu, POLLOUT khi con cho
+[tc13] ok    buffer rong: POLLOUT, khong POLLIN (revents=0x4)
+[tc13] ok    ghi 1 byte
+[tc13] ok    co du lieu va con cho: POLLIN|POLLOUT (revents=0x5)
+[tc13] ok    lam day buffer
+[tc13] ok    buffer day: POLLIN, khong POLLOUT (revents=0x1)
+[tc13] ok    poll(POLLIN) tren buffer rong van dang cho sau 300 ms
+[tc13] ok    poll(POLLIN) tren buffer rong o trang thai ngu interruptible (state=S)
+[tc13] ok    ghi 1 byte
+[tc13] ok    poll(POLLIN) thuc day sau 2 ms voi POLLIN
+[tc13] ok    read() sau POLLIN thanh cong ngay
+[tc13] ok    lam day buffer
+[tc13] ok    poll(POLLOUT) tren buffer day van dang cho sau 300 ms
+[tc13] ok    poll(POLLOUT) tren buffer day o trang thai ngu interruptible (state=S)
+[tc13] ok    doc 1 byte
+[tc13] ok    poll(POLLOUT) thuc day voi POLLOUT
+[tc13] ok    write() sau POLLOUT thanh cong ngay
+[tc13] ok    fd chi doc, khong co writer: POLLHUP (revents=0x14)
+[tc13] PASS  poll(): POLLIN khi co du lieu, POLLOUT khi con cho
+
+================================================================
+== tc15   (15:20:31)
+================================================================
+[tc15] info  Stress 4 writer/4 reader: moi byte doc dung mot lan
+[tc15] info  4 writer + 4 reader, 60 giay, ban ghi 64 byte, capacity=4096
+[tc15] info  t=10s  da doc 0 MiB
+[tc15] info  t=20s  da doc 0 MiB
+[tc15] info  t=30s  da doc 0 MiB
+[tc15] info  t=40s  da doc 0 MiB
+[tc15] info  t=50s  da doc 0 MiB
+[tc15] info  t=60s  da doc 0 MiB
+[watchdog] FAIL: TIMEOUT - test bi treo (co the do ngu khi giu lock hoac mat danh thuc)
+
+================================================================
+== tc16   (15:23:31)
+================================================================
+[tc16] info  Stress: write() <= 64 byte khong xen ke
+[tc16] info  4 writer ghi ban ghi 12..64 byte, 1 reader doc kich thuoc ngau nhien, 10 giay
+[watchdog] FAIL: TIMEOUT - test bi treo (co the do ngu khi giu lock hoac mat danh thuc)
+
+================================================================
+== tc17   (15:24:41)
+================================================================
+[tc17] info  Khong ngu khi giu lock ma phia danh thuc can
+[tc17] ok    reader tren buffer rong van dang cho sau 300 ms
+[tc17] ok    reader tren buffer rong o trang thai ngu interruptible (state=S)
+[tc17] FAIL  open() thiet bi hoan tat trong < 2 s khi co tien trinh khac dang ngu trong driver
+[tc17] FAIL    (dieu kien sai: op_wait(o, 2000), errno=11 Resource temporarily unavailable)
+
+================================================================
+== tc14   (15:24:43)  rmmod khi con file mo / go module sach se
+================================================================
+[tc14] info  mo /dev/sbpipe0 tren fd 3; refcnt=2
+[tc14] info  rmmod -> ma thoat 1: rmmod: ERROR: Module sbpipe_sleeplock is in use
+[tc14] ok    rmmod bi tu choi khi con file mo
+[tc14] ok    module va /dev/sbpipe0 van ton tai
+[tc14] ok    thiet bi van hoat dong binh thuong
+[tc14] info  da dong fd 3; refcnt=0
+[tc14] ok    rmmod thanh cong sau khi dong het file
+[tc14] ok    /dev/sbpipe0, /dev/sbpipe1 da bi xoa
+[tc14] ok    /sys/class/sbpipe da bi xoa
+[tc14] ok    /proc/devices khong con 'sbpipe' (da giai phong major)
+[tc14] ok    /sys/module/sbpipe_sleeplock da bi xoa
+[tc14] ok    lsmod khong con sbpipe_sleeplock
+[tc14] info  kmemleak khong bat (CONFIG_DEBUG_KMEMLEAK) - bo qua kiem tra ro ri
+[tc14] dmesg [ 5212.106095] sbpipe: unloaded
+
+================================================================
+== tc18   dmesg trong toan bo lan chay (luu tai logs/dmesg-sbpipe_sleeplock-20261208-151749.log)
+================================================================
+[tc18] ok    khong co Oops/BUG/WARNING/lockdep trong 41 dong dmesg
+
+================================================================
+ TONG KET  (sbpipe_sleeplock, 6.18.33.2-microsoft-standard-WSL2, 12 CPU)
+================================================================
+ TC      KQ     Ghi chu
+ tc01    PASS   
+ tc02    PASS   
+ tc03    PASS   
+ tc04    PASS   
+ tc05    FAIL   watchdog: treo
+ tc06    FAIL   treo, bi kill sau 40s
+ tc07    PASS   
+ tc08    FAIL   watchdog: treo
+ tc09    FAIL   watchdog: treo
+ tc10    PASS   
+ tc11    FAIL   watchdog: treo
+ tc12    PASS   
+ tc13    PASS   
+ tc15    FAIL   watchdog: treo
+ tc16    FAIL   watchdog: treo
+ tc17    FAIL   ma thoat 1
+ tc14    PASS   
+ tc18    PASS   
+
+Log: logs/run-sbpipe_sleeplock-20261208-151749.log
+dmesg: logs/dmesg-sbpipe_sleeplock-20261208-151749.log
+KET QUA: 8 TEST KHONG DAT
