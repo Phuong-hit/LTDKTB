@@ -9,6 +9,5 @@ Module.symvers
 modules.order
 # test binary
 tests/sbtest
-# report build outputs
-report/BaoCao_sbpipe.html
-report/~$*
+# bao cao nop rieng, khong dua len repo
+report/

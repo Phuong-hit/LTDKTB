@@ -18,8 +18,9 @@ sbpipe/
 │   ├── sbtest.c            bộ test case (C + pthreads), mỗi TC là một lệnh con
 │   └── Makefile
 ├── run_tests.sh            chạy TOÀN BỘ bộ test, theo dõi dmesg, mã thoát 0 = đạt
-├── logs/                   log của các lần chạy (run-*.log, dmesg-*.log)
-└── report/                 báo cáo
+├── logs/                   log lần chạy trên VirtualBox (run-*.log, dmesg-*.log)
+├── logs-wsl/               log lần chạy trên WSL2
+└── tools/                  script phụ (vm_demo.sh, wsl_fix_symvers.py)
 ```
 
 ## Yêu cầu
@@ -101,7 +102,7 @@ sudo ./run_tests.sh -m driver/sbpipe_sleeplock.ko -t 60   # mong đợi: TC05/06
 | TC18 | dmesg không có oops/BUG/WARNING trong toàn bộ lần chạy |
 
 Chi tiết từng test case (điều kiện đầu, bước, kết quả mong đợi, tiêu chí) nằm
-trong báo cáo, mục 4.
+trong báo cáo cuối kỳ (mục 4), nộp riêng dưới dạng PDF.
 
 ## Ghi chú: biên dịch trên WSL2
 
